@@ -1,0 +1,23 @@
+// Offset.hpp
+CutsceneOffset alternative bytes // class CDnCommonTask
+49 8b 46 ?? 49 8d 4e ?? 48 8b d7 ff 90 ?? ?? ?? ?? e9 ?? ?? ?? ?? 49 8b 46 ?? 49 8d 4e ?? 48 8b d7 ff 90 ?? ?? ?? ?? e9 ?? ?? ?? ?? 49 8b 46 ?? 49 8d 4e ?? 48 8b d7 ff 90 ?? ?? ?? ?? e9 ?? ?? ?? ?? 49 8b 46 ?? 49 8d 4e ?? 48 8b d7 ff 90 ?? ?? ?? ?? e9 ?? ?? ?? ?? 83 fe
+trying to obtain the memory offset
+
+
+ 
+// Example reading if pointer can be read or not
+	if (mem::can_read_ptr((uint64_t*)(mem::moduleBase - 8))) {
+		ImGui::Text("can read ptr");
+	} else {
+		ImGui::Text("cannot read ptr");
+	}
+
+// Example reading if pointer pointing to another pointer/address can be read or not
+	if (mem::can_read_ptr((uint64_t*)(mem::moduleBase + 0x12DDD60))) {
+		uint64_t var1 = (*(uint64_t*)(mem::moduleBase + 0x122DD60));
+		if (mem::can_read_ptr((uint64_t*)var1)) {
+			ImGui::Text("readable");
+		} else {
+			ImGui::Text("not readable");
+		}
+	}
