@@ -277,8 +277,13 @@ bool KeyState(int key) {
 }
 
 LRESULT WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-	if (ST::Show && ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam)) {
-	    return true;
+	if (ST::Show) {
+		const HWND cap = GetCapture();
+		const LRESULT r = ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
+		if (GetCapture() != cap && !ImGui::GetIO().WantCaptureMouse) {
+			if (cap) { SetCapture(cap); } else { ReleaseCapture(); }
+		}
+		if (r) { return true; }
 	}
 
 	switch (uMsg) {
@@ -297,7 +302,7 @@ LRESULT WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	}
 	// HandleHotkeys();
 
-	return CallWindowProcA(oWndProc, hWnd, uMsg, wParam, lParam);
+	return CallWindowProcW(oWndProc, hWnd, uMsg, wParam, lParam);
 }
 
 inline bool PresentInit(IDXGISwapChain* pSwapChain) {
