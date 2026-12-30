@@ -277,7 +277,7 @@ bool KeyState(int key) {
 }
 
 LRESULT WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-	if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam)) {
+	if (ST::Show && ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam)) {
 	    return true;
 	}
 
@@ -373,7 +373,7 @@ void AddressValid() {
 	ImGui::Text(GuiStr::CutsceneCam8Check, (ADRS::Data[PtrType::CutsceneArg1Offset] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::CutsceneCam9Check, (ADRS::Data[PtrType::CalCutStaticOffset] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::CutsceneCam10Check, (ADRS::Data[PtrType::CutsceneLoaderEnd] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
-	
+
 	ImGui::Text(GuiStr::ClickableCheck, (ADRS::Data[PtrType::ClickableCall] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::Map1Check, (ADRS::Data[PtrType::MapIdAddress] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::Map2Check, (ADRS::Data[PtrType::MapIdOffset] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
@@ -418,7 +418,7 @@ void Tab() {
 //     asm volatile(
 //         "movss %[id], %%xmm6 \n\t"
 //         "jmp *%[jmpcb] \n\t"
-//     :: 
+//     ::
 //     [id] "m" (speed),
 //     [jmpcb] "m" (speedcb)
 //     : "memory"
