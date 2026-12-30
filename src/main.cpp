@@ -277,8 +277,13 @@ bool KeyState(int key) {
 }
 
 LRESULT WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-	if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam)) {
-	    return true;
+	if (ST::Show) {
+		const HWND cap = GetCapture();
+		const LRESULT r = ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
+		if (GetCapture() != cap && !ImGui::GetIO().WantCaptureMouse) {
+			if (cap) { SetCapture(cap); } else { ReleaseCapture(); }
+		}
+		if (r) { return true; }
 	}
 
 	switch (uMsg) {
@@ -297,7 +302,7 @@ LRESULT WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	}
 	// HandleHotkeys();
 
-	return CallWindowProcA(oWndProc, hWnd, uMsg, wParam, lParam);
+	return CallWindowProcW(oWndProc, hWnd, uMsg, wParam, lParam);
 }
 
 inline bool PresentInit(IDXGISwapChain* pSwapChain) {
@@ -373,7 +378,7 @@ void AddressValid() {
 	ImGui::Text(GuiStr::CutsceneCam8Check, (ADRS::Data[PtrType::CutsceneArg1Offset] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::CutsceneCam9Check, (ADRS::Data[PtrType::CalCutStaticOffset] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::CutsceneCam10Check, (ADRS::Data[PtrType::CutsceneLoaderEnd] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
-	
+
 	ImGui::Text(GuiStr::ClickableCheck, (ADRS::Data[PtrType::ClickableCall] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::Map1Check, (ADRS::Data[PtrType::MapIdAddress] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
 	ImGui::Text(GuiStr::Map2Check, (ADRS::Data[PtrType::MapIdOffset] ? GuiStr::FoundStr : GuiStr::NotFoundStr));
@@ -418,7 +423,7 @@ void Tab() {
 //     asm volatile(
 //         "movss %[id], %%xmm6 \n\t"
 //         "jmp *%[jmpcb] \n\t"
-//     :: 
+//     ::
 //     [id] "m" (speed),
 //     [jmpcb] "m" (speedcb)
 //     : "memory"
